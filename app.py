@@ -375,7 +375,7 @@ elif page == "Model Comparison":
     st.info(
         "XGBoost produced **172 false negatives** across all 5 folds "
         "households that were genuinely vulnerable but classified as not vulnerable. "
-        "FT-Transformer produced **664 false negatives**, nearly 4x more missed "
+        "FT-Transformer produced **717 false negatives**, nearly 4x more missed "
         "vulnerable households. Under FCA Consumer Duty, each false negative "
         "represents a household that would not receive the proactive support "
         "to which it is entitled."
@@ -457,7 +457,7 @@ elif page == "SHAP Feature Analysis":
         st.markdown("**Top Feature**")
         st.success(
             "be23: Credit Constraint\n\n"
-            "Mean |SHAP| = 1.937\n\n"
+            "Mean |SHAP| = 1.892n\n"
             "FCA FG21/1 mandatory feature. "
             "Households avoiding spending due to credit access "
             "concern are the strongest single predictor of vulnerability."
@@ -466,7 +466,7 @@ elif page == "SHAP Feature Analysis":
         st.markdown("**Second Feature**")
         st.warning(
             "qbe22b: Payment Difficulty\n\n"
-            "Mean |SHAP| = 1.860\n\n"
+            "Mean |SHAP| = 1.805\n\n"
             "FCA FG21/1 mandatory feature. "
             "Self-reported difficulty meeting bills or credit "
             "commitments is the second strongest predictor."
