@@ -457,7 +457,7 @@ elif page == "SHAP Feature Analysis":
         st.markdown("**Top Feature**")
         st.success(
             "be23: Credit Constraint\n\n"
-            "Mean |SHAP| = 1.892n\n"
+            "Mean |SHAP| = 1.892\n\n"
             "FCA FG21/1 mandatory feature. "
             "Households avoiding spending due to credit access "
             "concern are the strongest single predictor of vulnerability."
