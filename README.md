@@ -52,8 +52,7 @@ best-performing model's predictions in retrieved FCA Consumer Duty
 (PS22/9) and FG21/1 provisions, generating a compliance-style
 explanation for each household via Claude Haiku 4.5.
 
-**Headline result:** XGBoost achieved the strongest performance (Recall =
-0.933, F1 = 0.947, AUC-ROC = 0.991), and the RAG explanation layer
+**Headline result: XGBoost achieved the strongest recall of all four models (0.933), correctly identifying the large majority of genuinely vulnerable households, confirmed across F1 (0.947) and AUC-ROC (0.991), and the RAG explanation layer
 scored 8.60/9.00 (95.6%) on a manual three-criteria evaluation rubric.
 
 ---
