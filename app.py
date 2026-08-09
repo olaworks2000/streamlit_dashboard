@@ -93,6 +93,8 @@ page = st.sidebar.radio(
     "Select Panel",
     [
         "Project Overview",
+        "Research Overview",
+        "Label Distribution",
         "Model Comparison",
         "SHAP Feature Analysis",
         "RAG Compliance Explanations",
@@ -105,7 +107,7 @@ st.sidebar.markdown("**Project Details**")
 st.sidebar.markdown("Olayemi Odobo | 16489222")
 st.sidebar.markdown("MSc Data Science | 7005SCN")
 st.sidebar.markdown("Coventry University")
-st.sidebar.markdown("Supervisor: Dr Stenford Ruvinga PhD")
+st.sidebar.markdown("Supervisor: Dr Stenford Ruvinga")
 st.sidebar.markdown("---")
 st.sidebar.markdown("**Dataset**")
 st.sidebar.markdown("Bank of England NMG Survey")
@@ -151,7 +153,17 @@ if page == "Project Overview":
             delta="95.6% overall"
         )
 
-    st.markdown("---")
+    st.info(
+        "See the **Research Overview** panel for the research title, "
+        "questions and pipeline architecture, and the **Label Distribution** "
+        "panel for the vulnerability label breakdown."
+    )
+
+# ============================================================
+# PAGE 2: RESEARCH OVERVIEW
+# ============================================================
+
+elif page == "Research Overview":
     st.markdown("### Research Overview")
 
     col_a, col_b = st.columns(2)
@@ -206,7 +218,11 @@ if page == "Project Overview":
         | Credit Constraint | be23 | == 1 |
         """)
 
-    st.markdown("---")
+# ============================================================
+# PAGE 3: LABEL DISTRIBUTION
+# ============================================================
+
+elif page == "Label Distribution":
     st.markdown("### Label Distribution")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
@@ -258,7 +274,7 @@ if page == "Project Overview":
     plt.close()
 
 # ============================================================
-# PAGE 2: MODEL COMPARISON
+# PAGE 4: MODEL COMPARISON
 # ============================================================
 
 elif page == "Model Comparison":
@@ -361,7 +377,7 @@ elif page == "Model Comparison":
     | Comparison | W-statistic | p-value | Result |
     |---|---|---|---|
     | XGBoost vs Logistic Regression | 0.000 | 0.0625 | Not significant* |
-    | XGBoost vs Random Forest | 1.000 | 0.1250 | Not significant* |
+    | XGBoost vs Random Forest | 0.000 | 0.0625 | Not significant* |
     | XGBoost vs FT-Transformer | 0.000 | 0.0625 | Not significant* |
 
     *With n=5 folds, the minimum achievable p-value is 0.0625, a mathematical
@@ -372,17 +388,22 @@ elif page == "Model Comparison":
 
     st.markdown("---")
     st.markdown("### Consumer Duty Interpretation")
-    st.info(
-        "XGBoost produced **172 false negatives** across all 5 folds "
-        "households that were genuinely vulnerable but classified as not vulnerable. "
-        "FT-Transformer produced **717 false negatives**, nearly 4x more missed "
-        "vulnerable households. Under FCA Consumer Duty, each false negative "
+    st.success(
+        "**XGBoost** correctly identifies 93.3% of vulnerable households "
+        "(Recall = 0.933), missing only 172 of approximately 2,562 vulnerable "
+        "households across all 5 folds. Its AUC-ROC of 0.991 is near-perfect "
+        "discrimination, compared with 0.500 for random guessing."
+    )
+    st.error(
+        "**FT-Transformer** recalls only 0.720, missing roughly 1 in 3.6 "
+        "vulnerable households, 717 false negatives in total, over 4x "
+        "XGBoost's 172. Under FCA Consumer Duty, each false negative "
         "represents a household that would not receive the proactive support "
         "to which it is entitled."
     )
 
 # ============================================================
-# PAGE 3: SHAP FEATURE ANALYSIS
+# PAGE 5: SHAP FEATURE ANALYSIS
 # ============================================================
 
 elif page == "SHAP Feature Analysis":
@@ -481,7 +502,7 @@ elif page == "SHAP Feature Analysis":
         )
 
 # ============================================================
-# PAGE 4: RAG COMPLIANCE EXPLANATIONS
+# PAGE 6: RAG COMPLIANCE EXPLANATIONS
 # ============================================================
 
 elif page == "RAG Compliance Explanations":
@@ -539,6 +560,12 @@ elif page == "RAG Compliance Explanations":
                 else:
                     st.info(f"Classification: {pred_label}")
                 st.metric("Probability", f"{row['probability']:.3f}")
+                if row['probability'] >= 0.80:
+                    st.error("Risk Tier: HIGH")
+                elif row['probability'] >= 0.50:
+                    st.warning("Risk Tier: MEDIUM")
+                else:
+                    st.success("Risk Tier: LOW")
                 st.metric(
                     "Actual Label",
                     "Vulnerable" if row['actual'] == 1 else "Not Vulnerable"
@@ -578,7 +605,7 @@ elif page == "RAG Compliance Explanations":
                 )
 
 # ============================================================
-# PAGE 5: RAG EVALUATION
+# PAGE 7: RAG EVALUATION
 # ============================================================
 
 elif page == "RAG Evaluation":
