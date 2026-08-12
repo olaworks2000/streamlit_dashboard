@@ -25,7 +25,7 @@ app.py Streamlit dashboard application
 requirements.txt Python dependencies
 dashboard_model_results.csv Model comparison results (Recall, F1, AUC-ROC, Precision)
 dashboard_shap.csv SHAP feature attribution values
-dashboard_features.json Final 16-feature list
+dashboard_features.json Final 9-feature list
 dashboard_label_dist.json Vulnerability label distribution
 rag_evaluation_results.csv RAG pipeline evaluation scores (n=30)
 
@@ -47,13 +47,14 @@ vulnerability label constructed from four FCA FG21/1 proxy indicators,
 using the Bank of England NMG Household Finance Survey (March 2026
 wave, n=5,963).
 
-**Layer 2:** A Retrieval-Augmented Generation (RAG) pipeline grounds the
-best-performing model's predictions in retrieved FCA Consumer Duty
+**Layer 2:** A Retrieval-Augmented Generation (RAG) pipeline grounds
+XGBoost's predictions, retained as the explainability backbone for its
+precision and tree-based SHAP compatibility, in retrieved FCA Consumer Duty
 (PS22/9) and FG21/1 provisions, generating a compliance-style
 explanation for each household via Claude Haiku 4.5.
 
-**Headline result: XGBoost achieved the strongest recall of all four models (0.933), correctly identifying the large majority of genuinely vulnerable households, confirmed across F1 (0.947) and AUC-ROC (0.991), and the RAG explanation layer
-scored 8.60/9.00 (95.6%) on a manual three-criteria evaluation rubric.
+**Headline result: Logistic Regression achieved the strongest recall of all four models (0.840) and the highest F1-score (0.768), once the leakage-implicated features identified during supervisory review were excluded from the 565-variable candidate pool (reduced to 9 final features); XGBoost achieved the highest precision (0.746). The RAG explanation layer
+scored 7.87/9.00 (87.4%) on a manual three-criteria evaluation rubric, with regulatory relevance notably weaker for NOT VULNERABLE predictions (1.53/3) than VULNERABLE ones (2.33/3).
 
 ---
 
