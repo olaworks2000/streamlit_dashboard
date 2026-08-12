@@ -65,14 +65,9 @@ features = load_features()
 # ============================================================
 
 FEATURE_LABELS = {
-    'be23': 'Credit constraint',
-    'qbe22b': 'Payment difficulty',
     'be2afree_dk_1': 'Savings uncertainty (flag 1)',
-    'combhhincome': 'Household income',
-    'qbe15a_10': 'Payment behaviour',
     'be2afree_dk_2': 'Savings uncertainty (flag 2)',
-    'dti_ratio': 'Debt-to-income ratio',
-    'be2afree_1': 'Monthly savings amount',
+    'qbe15a_10': 'Payment behaviour',
     'boe97acombined': 'Combined asset category',
     'be2a': 'Savings frequency',
     'boe65a': 'Total savings stock',
@@ -80,7 +75,7 @@ FEATURE_LABELS = {
     'boe65afree_1': 'Reported savings amount',
     'qbe17': 'Financial behaviour score',
     'boe55': 'Income expectation',
-    'totaldebt': 'Total household debt'
+    'boe97afree_total': 'Total reported asset/savings value'
 }
 
 # ============================================================
@@ -143,14 +138,14 @@ if page == "Project Overview":
     with col3:
         st.metric(
             label="Best Model",
-            value="XGBoost",
-            delta="Recall = 0.933"
+            value="Logistic Regression",
+            delta="Recall = 0.840"
         )
     with col4:
         st.metric(
             label="RAG Evaluation Score",
-            value="8.60 / 9.00",
-            delta="95.6% overall"
+            value="7.87 / 9.00",
+            delta="87.4% overall"
         )
 
     st.info(
@@ -194,7 +189,7 @@ elif page == "Research Overview":
         **Layer 1 - Classification Pipeline**
         - Data: NMG Household Finance Survey (565 variables)
         - Label: Binary vulnerability from 4 FCA FG21/1 proxy indicators
-        - Feature selection: 565 to 16 variables (3-stage pipeline)
+        - Feature selection: 565 to 9 variables (leakage-corrected, 3-stage pipeline)
         - Models: Logistic Regression, Random Forest, XGBoost, FT-Transformer
         - Evaluation: Stratified 5-fold CV, Recall-prioritised
 
@@ -376,28 +371,29 @@ elif page == "Model Comparison":
     st.markdown("""
     | Comparison | W-statistic | p-value | Result |
     |---|---|---|---|
-    | XGBoost vs Logistic Regression | 0.000 | 0.0625 | Not significant* |
-    | XGBoost vs Random Forest | 0.000 | 0.0625 | Not significant* |
-    | XGBoost vs FT-Transformer | 0.000 | 0.0625 | Not significant* |
+    | Logistic Regression vs Random Forest | 3.000 | 0.3125 | Not significant |
+    | Logistic Regression vs XGBoost | 0.000 | 0.0625 | Not significant* |
+    | Logistic Regression vs FT-Transformer | 0.000 | 0.0625 | Not significant* |
 
     *With n=5 folds, the minimum achievable p-value is 0.0625, a mathematical
-    floor rather than absence of meaningful difference. XGBoost's consistent
-    directional superiority across all folds and all metrics provides substantive
-    evidence of performance advantage (Demsar, 2006).
+    floor rather than evidence against a real performance difference. The
+    comparison against Random Forest is not floored (p=0.3125) and is
+    genuinely not significant at this sample size.
     """)
 
     st.markdown("---")
     st.markdown("### Consumer Duty Interpretation")
     st.success(
-        "**XGBoost** correctly identifies 93.3% of vulnerable households "
-        "(Recall = 0.933), missing only 172 of approximately 2,562 vulnerable "
-        "households across all 5 folds. Its AUC-ROC of 0.991 is near-perfect "
-        "discrimination, compared with 0.500 for random guessing."
+        "**Logistic Regression** correctly identifies 84.0% of vulnerable households "
+        "(Recall = 0.840), missing 409 of 2,562 vulnerable "
+        "households across all 5 folds. XGBoost, retained as the explainability "
+        "backbone for its precision and tree-based SHAP compatibility, achieves "
+        "the highest precision (0.746) of the four models."
     )
     st.error(
-        "**FT-Transformer** recalls only 0.720, missing roughly 1 in 3.6 "
-        "vulnerable households, 717 false negatives in total, over 4x "
-        "XGBoost's 172. Under FCA Consumer Duty, each false negative "
+        "**FT-Transformer** recalls only 0.721, missing 714 "
+        "vulnerable households, the weakest of the four models on every metric. "
+        "Under FCA Consumer Duty, each false negative "
         "represents a household that would not receive the proactive support "
         "to which it is entitled."
     )
@@ -425,8 +421,7 @@ elif page == "SHAP Feature Analysis":
             FEATURE_LABELS
         )
         shap_display['FCA Mandatory'] = shap_display['Feature'].isin([
-            'be2afree_1', 'totaldebt', 'combhhincome',
-            'qbe22b', 'be23', 'boe65a', 'boe55', 'dti_ratio'
+            'boe65a', 'boe55'
         ]).map({True: 'Yes', False: 'No'})
         shap_display = shap_display.rename(
             columns={'Mean |SHAP|': 'Mean |SHAP|'}
@@ -442,10 +437,7 @@ elif page == "SHAP Feature Analysis":
     with col2:
         st.markdown("### Mean Absolute SHAP Values")
         fig, ax = plt.subplots(figsize=(8, 7))
-        mandatory = [
-            'be2afree_1', 'totaldebt', 'combhhincome',
-            'qbe22b', 'be23', 'boe65a', 'boe55', 'dti_ratio'
-        ]
+        mandatory = ['boe65a', 'boe55']
         plot_shap = shap_df.sort_values('Mean |SHAP|', ascending=True)
         colors_shap = [
             '#1565C0' if f in mandatory else '#42A5F5'
@@ -477,28 +469,28 @@ elif page == "SHAP Feature Analysis":
     with col_a:
         st.markdown("**Top Feature**")
         st.success(
-            "be23: Credit Constraint\n\n"
-            "Mean |SHAP| = 1.892\n\n"
-            "FCA FG21/1 mandatory feature. "
-            "Households avoiding spending due to credit access "
-            "concern are the strongest single predictor of vulnerability."
+            "be2afree_dk_1: Savings Uncertainty\n\n"
+            "Mean |SHAP| = 0.774\n\n"
+            "A flag for not knowing one's savings amount is the strongest "
+            "single predictor of vulnerability, suggesting financial "
+            "disengagement is itself a meaningful signal."
         )
     with col_b:
         st.markdown("**Second Feature**")
         st.warning(
-            "qbe22b: Payment Difficulty\n\n"
-            "Mean |SHAP| = 1.805\n\n"
-            "FCA FG21/1 mandatory feature. "
-            "Self-reported difficulty meeting bills or credit "
-            "commitments is the second strongest predictor."
+            "boe97afree_total: Total Reported Savings/Assets\n\n"
+            "Mean |SHAP| = 0.540\n\n"
+            "Total reported asset and savings value is the second "
+            "strongest predictor, consistent with the savings-buffer "
+            "dimension of FG21/1."
         )
     with col_c:
-        st.markdown("**Regulatory Validation**")
+        st.markdown("**Feature Concentration**")
         st.info(
-            "3 of the top 4 SHAP features are direct FCA FG21/1 "
-            "proxy indicator variables, independently validating "
-            "that the label construction correctly operationalised "
-            "the regulatory vulnerability construct."
+            "The top 4 SHAP-ranked features are all savings-related "
+            "variables, indicating the model's strongest signal is "
+            "concentrated in the savings-buffer dimension of FG21/1 "
+            "rather than spread evenly across all four proxy indicators."
         )
 
 # ============================================================
@@ -622,11 +614,11 @@ elif page == "RAG Evaluation":
     with col1:
         st.metric("Correct Retrieval", "3.00 / 3.00", "100%")
     with col2:
-        st.metric("Readability", "3.00 / 3.00", "100%")
+        st.metric("Readability", "2.93 / 3.00", "97.8%")
     with col3:
-        st.metric("Regulatory Relevance", "2.60 / 3.00", "87%")
+        st.metric("Regulatory Relevance", "1.93 / 3.00", "64.3%")
     with col4:
-        st.metric("Overall Score", "8.60 / 9.00", "95.6%")
+        st.metric("Overall Score", "7.87 / 9.00", "87.4%")
 
     st.markdown("---")
 
@@ -636,8 +628,8 @@ elif page == "RAG Evaluation":
 
     criteria_data = {
         'Correct Retrieval': {0: 0, 1: 0, 2: 0, 3: 30},
-        'Readability': {0: 0, 1: 0, 2: 0, 3: 30},
-        'Regulatory Relevance': {0: 0, 1: 0, 2: 12, 3: 18}
+        'Readability': {0: 0, 1: 0, 2: 2, 3: 28},
+        'Regulatory Relevance': {0: 0, 1: 7, 2: 18, 3: 5}
     }
     colors_crit = ['#1565C0', '#2E7D32', '#E65100']
 
@@ -680,8 +672,8 @@ elif page == "RAG Evaluation":
         |---|---|
         | Correct Retrieval | 3.00 / 3.00 |
         | Readability | 3.00 / 3.00 |
-        | Regulatory Relevance | 2.73 / 3.00 |
-        | **Overall** | **8.73 / 9.00** |
+        | Regulatory Relevance | 2.33 / 3.00 |
+        | **Overall** | **8.33 / 9.00** |
         """)
     with col_b:
         st.markdown("**Not Vulnerable Predictions (n=15)**")
@@ -689,29 +681,34 @@ elif page == "RAG Evaluation":
         | Criterion | Mean Score |
         |---|---|
         | Correct Retrieval | 3.00 / 3.00 |
-        | Readability | 3.00 / 3.00 |
-        | Regulatory Relevance | 2.47 / 3.00 |
-        | **Overall** | **8.47 / 9.00** |
+        | Readability | 2.87 / 3.00 |
+        | Regulatory Relevance | 1.53 / 3.00 |
+        | **Overall** | **7.40 / 9.00** |
         """)
 
     st.markdown("---")
     st.markdown("### Key Finding")
     st.warning(
-        "The regulatory relevance score was lower for NOT VULNERABLE "
-        "predictions (2.47 vs 2.73) because the RAG system occasionally "
-        "overstated the obligation to override NOT VULNERABLE classifications "
-        "in borderline cases. This reflects the faithfulness limitation "
-        "documented by Shuster et al. (2021) and reinforces the importance "
-        "of human review for borderline cases in any production deployment."
+        "The regulatory relevance score was markedly lower for NOT VULNERABLE "
+        "predictions (1.53 vs 2.33) and sharply asymmetric: NOT VULNERABLE "
+        "predictions never scored the top mark (7 of 15 rated 'poor'), while "
+        "VULNERABLE predictions never scored the bottom mark. This shows the "
+        "RAG system has a consistent tendency to overstate the obligation to "
+        "override NOT VULNERABLE classifications in borderline cases. This "
+        "reflects the faithfulness limitation documented by Shuster et al. "
+        "(2021) and reinforces the importance of human review for borderline "
+        "cases in any production deployment."
     )
 
     st.markdown("---")
     st.markdown("### Research Question Responses")
     st.success(
-        "RQ4: Can a RAG pipeline generate compliance-grade explanations? "
-        "ANSWERED AFFIRMATIVELY. Overall score 8.60/9.00 (95.6%) demonstrates "
-        "viable compliance-grade explanation generation grounded in specific "
-        "FCA regulatory provisions."
+        "RQ4: Can a RAG pipeline generate natural-language explanations "
+        "grounded in Consumer Duty documentation? ANSWERED WITH "
+        "QUALIFICATION. Overall score 7.87/9.00 (87.4%) demonstrates "
+        "feasibility rather than compliance-grade reliability, given "
+        "single-assessor scoring and the regulatory relevance gap on "
+        "NOT VULNERABLE predictions."
     )
     st.success(
         "RQ5: Is the integrated framework viable as a RegTech prototype? "
