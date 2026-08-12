@@ -1,10 +1,10 @@
 Feature,Mean |SHAP|
-be2afree_dk_1,0.7681284
-boe97afree_total,0.55129534
-be2a,0.51510096
-qbe15a_10,0.4869742
-boe65a,0.3253228
-qbe17,0.2839294
-boe97acombined,0.21397227
-combboe97a,0.15816669
-boe55,0.118349515
+be2afree_dk_1,0.774
+boe97afree_total,0.54
+be2a,0.524
+qbe15a_10,0.479
+boe65a,0.333
+qbe17,0.299
+combboe97a,0.183
+boe97acombined,0.171
+boe55,0.118
